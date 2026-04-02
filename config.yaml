@@ -1,0 +1,69 @@
+# ============================================================
+# EWAS 分析流程配置文件
+# 说明：修改此文件中的参数来定制分析，无需修改Snakemake主文件
+# ============================================================
+
+# ------------------------------------------------------------
+# 输入文件路径
+# ------------------------------------------------------------
+input:
+  beta_matrix: "/mnt/beegfs/Research/Users/wangxiao01/test/diease_predict/datas/48SamplesNormalbeta.txt"       # 甲基化beta矩阵（行：CpG，列：样本；第一列为TargetID）
+  sample_info: "/mnt/beegfs/Research/Users/wangxiao01/test/diease_predict/ewas/48SamplesInfo.txt"        # 样本信息文件（制表符分隔）
+  annotation: "/mnt/beegfs/Research/Pipeline/EWAS/data/gene.anno2.xls"      # CpG探针注释文件（含 Probe, CHR, MAPINFO, gene, tx.id, feature 列）
+
+# ------------------------------------------------------------
+# 输出目录
+# ------------------------------------------------------------
+output:
+  base_dir: "/mnt/beegfs/Research/Users/wangxiao01/test/diease_predict/ewas"                        # 所有结果的根目录
+
+# ------------------------------------------------------------
+# 软件路径（集群或自定义环境需修改）
+# ------------------------------------------------------------
+software:
+  rscript: "/mnt/beegfs/Research/Users/wangxiao01/anaconda3/bin/Rscript"                         # Rscript 路径，例如 /path/to/conda/envs/r_env/bin/Rscript
+  python: "/mnt/beegfs/Research/Users/wangxiao01/anaconda3/bin/python3"                          # Python 路径，例如 /path/to/conda/envs/py_env/bin/python3
+
+# ------------------------------------------------------------
+# EWAS 分析参数（对应 EWAS.R 的参数）
+# ------------------------------------------------------------
+ewas:
+  pheno: "Lung"                               # 表型列名（连续性变量）
+  sample_id_col: "Sampleid"                  # 样本信息文件中的样本编号列名
+  covariates: "Gender,Age"  # 协变量列名，逗号分隔（留空则不添加协变量）
+  chip_col: ""                               # 芯片批次列名（用于随机效应模型，留空则用固定效应模型）
+  na_action: "omit"                          # 缺失值处理方式: omit | drop | median | mean
+  out_prefix: "ewas"                         # EWAS结果文件前缀
+
+# ------------------------------------------------------------
+# 注释过滤参数（对应 annotation_ewas.py 的参数）
+# ------------------------------------------------------------
+annotation:
+  pvalue_threshold: 1.0                   # P值过滤阈值（设为1则不过滤）
+  fdr_threshold: 1.0                         # FDR过滤阈值（设为1则不过滤）
+  sep: "\t"                                  # 文件分隔符（\t 为制表符）
+  p_col: "P.value"                           # EWAS结果中P值列名
+  fdr_col: "FDR"                             # EWAS结果中FDR列名
+  probe_col: "CPG.Labels"                    # EWAS结果中探针名列名
+
+# ------------------------------------------------------------
+# 曼哈顿图/QQ图参数（对应 manhattan_plot.R 的参数）
+# ------------------------------------------------------------
+manhattan:
+  pvalue_threshold: 5.0e-8                   # 曼哈顿图显著性阈值线（建议与annotation中一致）
+
+
+# ------------------------------------------------------------
+# 火山图（对应 volcano_plot.R 的参数）
+# ------------------------------------------------------------
+volcano:
+  pvalue_threshold: 0.05   # 与 annotation 中的阈值保持一致即可
+  effect_threshold: 0.001    # 对应 effect.size 的绝对值截断
+
+# ------------------------------------------------------------
+# GO/KEGG 富集分析参数（对应 cpg_go_kegg.R 的参数）
+# ------------------------------------------------------------
+enrichment:
+  pvalue_threshold: 0.05                   # 筛选显著CpG位点的P值阈值
+  fdr_threshold: 1                         # 筛选显著CpG位点的FDR阈值
+  effect_threshold: 0.0                      # 筛选显著CpG位点的效应值绝对值阈值

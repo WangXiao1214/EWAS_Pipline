@@ -1,0 +1,1 @@
+nohup Rscript /mnt/beegfs/Research/Pipeline/EWAS/bin/EWAS.R --beta ../normalbeta.txt --info Teeth_sample_info.txt --cov Gender --pheno Age --na.action omit --sampleid Sampleid --outprefix ewas --chip SentrixBarcode_A > ewas.log 2>&1 &
